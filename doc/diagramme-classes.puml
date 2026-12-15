@@ -1,0 +1,44 @@
+@startuml
+title Bowling - diagramme de classes
+
+class PartieMonoJoueur {
+  + {static} NOMBRE_DE_TOURS : int = 10
+  - tours : Tour[10]
+  - indiceTourCourant : int
+  + PartieMonoJoueur()
+  + enregistreLancer(nombreDeQuillesAbattues : int) : boolean
+  + score() : int
+  + estTerminee() : boolean
+  + numeroTourCourant() : int
+  + numeroProchainLancer() : int
+}
+
+class Tour {
+  + {static} NOMBRE_DE_QUILLES : int = 10
+  - numero : int
+  # lancers : List<Integer>
+  + Tour(numero : int, suivant : Tour)
+  + getNumero() : int
+  + getSuivant() : Tour
+  + nombreDeLancers() : int
+  + enregistreLancer(nombreDeQuillesAbattues : int) : void
+  + estTermine() : boolean
+  + estStrike() : boolean
+  + estSpare() : boolean
+  + quillesAbattues() : int
+  + score() : int
+  # quillesDebout() : int
+  # quillesDesProchainsLancers(n : int) : int
+}
+
+class DernierTour {
+  + DernierTour(numero : int)
+  + estTermine() : boolean
+  + score() : int
+  # quillesDebout() : int
+}
+
+PartieMonoJoueur *--> "10" Tour : tours
+Tour --> "0..1" Tour : suivant
+Tour <|-- DernierTour
+@enduml

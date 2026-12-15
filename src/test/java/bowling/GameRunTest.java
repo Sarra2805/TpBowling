@@ -4,91 +4,68 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class GameRunTest {
 
-	private PartieMonoJoueur partie;
-
-	@BeforeEach
-	void setUp() {
-		partie = new PartieMonoJoueur();
+	@Test
+	void tourNormalSansBonus() {
+		Tour tour = new Tour(1, null);
+		tour.enregistreLancer(3);
+		assertFalse(tour.estTermine());
+		tour.enregistreLancer(5);
+		assertTrue(tour.estTermine());
+		assertFalse(tour.estStrike());
+		assertFalse(tour.estSpare());
+		assertEquals(8, tour.score());
 	}
 
 	@Test
-	void testBeginGame() {
-		assertEquals(1, partie.numeroTourCourant(),
-				"On doit commencer au tour n°1");
-		assertEquals(1, partie.numeroProchainLancer(),
-				"On doit commencer à la boule n°1");
+	void spareAvecBonus() {
+		Tour suivant = new Tour(2, null);
+		Tour tour = new Tour(1, suivant);
+		tour.enregistreLancer(4);
+		tour.enregistreLancer(6);
+		assertTrue(tour.estSpare());
+		suivant.enregistreLancer(5);
+		assertEquals(15, tour.score());
 	}
 
 	@Test
-	void passeAuTourSuivant() {
-		assertTrue(partie.enregistreLancer(1), "Premier lancer, le tour continue");
-		assertFalse(partie.enregistreLancer(1), "Deuxième lancer, le tour est fini");
-		assertEquals(2, partie.numeroTourCourant(), "On doit être au tour n°2");
-		assertEquals(1, partie.numeroProchainLancer(), "On doit être à la boule n°1");
+	void strikeAvecBonusSurDeuxTours() {
+		Tour troisieme = new Tour(3, null);
+		Tour deuxieme = new Tour(2, troisieme);
+		Tour premier = new Tour(1, deuxieme);
+		premier.enregistreLancer(10);
+		deuxieme.enregistreLancer(10);
+		troisieme.enregistreLancer(7);
+		assertEquals(27, premier.score());
 	}
 
 	@Test
-	void testAllOnes() {
-		lancerPlusieurs(20, 1);
-		assertEquals(0, partie.numeroTourCourant(),
-				"On a fini, le n° de tour doit être 0");
-		assertTrue(partie.estTerminee(),
-				"Le jeu doit être terminé");
+	void lancerDansUnTourTermineInterdit() {
+		Tour tour = new Tour(1, null);
+		tour.enregistreLancer(10);
+		assertThrows(IllegalStateException.class, () -> tour.enregistreLancer(0));
 	}
 
 	@Test
-	void testOneSpare() {
-		faireUnSpare();
-		assertEquals(2, partie.numeroTourCourant(),
-				"On a fini le premier tour, le n° de tour doit être 2");
-		assertEquals(1, partie.numeroProchainLancer(),
-				"On doit commencer le tour à la boule n°1");
+	void dernierTourTroisStrikes() {
+		DernierTour tour = new DernierTour(10);
+		tour.enregistreLancer(10);
+		tour.enregistreLancer(10);
+		tour.enregistreLancer(10);
+		assertTrue(tour.estTermine());
+		assertEquals(30, tour.score());
 	}
 
 	@Test
-	void testOneStrike() {
-		faireUnStrike();
-
-		assertEquals(2, partie.numeroTourCourant(),
-				"On a fini le premier tour, le n° de tour doit être 2");
-		assertEquals(1, partie.numeroProchainLancer(),
-				"On doit commencer le tour à la boule n°1");
+	void dernierTourStrikePuisNonStrikeLimiteLaTroisiemeBoule() {
+		DernierTour tour = new DernierTour(10);
+		tour.enregistreLancer(10);
+		tour.enregistreLancer(2);
+		assertThrows(IllegalArgumentException.class, () -> tour.enregistreLancer(9));
+		tour.enregistreLancer(8);
+		assertEquals(20, tour.score());
 	}
-
-	/**
-	 * Pas plus de 20 boules dans un jeu
-	 */
-	@Test
-	void unLancerDeTrop() {
-		lancerPlusieurs(20, 0); // Le jeu est fini
-
-		assertThrows(IllegalStateException.class, () -> {
-			// On doit avoir une exception
-			partie.enregistreLancer(0);
-		}, "Le jeu est fini, on doit avoir une exception");
-	}
-
-	// Quelques methodes utilitaires pour faciliter l'écriture des tests
-	private boolean lancerPlusieurs(int n, int quilles) {
-		boolean leTourcontinue = false;
-		for (int i = 0; i < n; i++) {
-			leTourcontinue = partie.enregistreLancer(quilles);
-		}
-		return leTourcontinue;
-	}
-
-	private void faireUnSpare() {
-		partie.enregistreLancer(7);
-		partie.enregistreLancer(3);
-	}
-
-	private void faireUnStrike() {
-		partie.enregistreLancer(10);
-	}
-
 }

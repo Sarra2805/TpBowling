@@ -7,10 +7,21 @@ package bowling;
  */
 public class PartieMonoJoueur {
 
+	public static final int NOMBRE_DE_TOURS = 10;
+
+	private final Tour[] tours = new Tour[NOMBRE_DE_TOURS];
+	private int indiceTourCourant = 0;
+
 	/**
 	 * Constructeur
 	 */
 	public PartieMonoJoueur() {
+		Tour suivant = new DernierTour(NOMBRE_DE_TOURS);
+		tours[NOMBRE_DE_TOURS - 1] = suivant;
+		for (int i = NOMBRE_DE_TOURS - 2; i >= 0; i--) {
+			suivant = new Tour(i + 1, suivant);
+			tours[i] = suivant;
+		}
 	}
 
 	/**
@@ -18,10 +29,19 @@ public class PartieMonoJoueur {
 	 *
 	 * @param nombreDeQuillesAbattues le nombre de quilles abattues lors de ce lancer
 	 * @throws IllegalStateException si la partie est terminée
-	 * @return vrai si le joueur doit lancer à nouveau pour continuer son tour, faux sinon	
+	 * @return vrai si le joueur doit lancer à nouveau pour continuer son tour, faux sinon
 	 */
 	public boolean enregistreLancer(int nombreDeQuillesAbattues) {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			throw new IllegalStateException("La partie est terminée");
+		}
+		Tour tourCourant = tours[indiceTourCourant];
+		tourCourant.enregistreLancer(nombreDeQuillesAbattues);
+		if (tourCourant.estTermine()) {
+			indiceTourCourant++;
+			return false;
+		}
+		return true;
 	}
 
 	/**
@@ -31,14 +51,18 @@ public class PartieMonoJoueur {
 	 * @return Le score du joueur
 	 */
 	public int score() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		int total = 0;
+		for (Tour tour : tours) {
+			total += tour.score();
+		}
+		return total;
 	}
 
 	/**
 	 * @return vrai si la partie est terminée pour ce joueur, faux sinon
 	 */
 	public boolean estTerminee() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		return indiceTourCourant >= NOMBRE_DE_TOURS;
 	}
 
 
@@ -46,7 +70,10 @@ public class PartieMonoJoueur {
 	 * @return Le numéro du tour courant [1..10], ou 0 si le jeu est fini
 	 */
 	public int numeroTourCourant() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			return 0;
+		}
+		return tours[indiceTourCourant].getNumero();
 	}
 
 	/**
@@ -54,7 +81,10 @@ public class PartieMonoJoueur {
 	 *         est fini
 	 */
 	public int numeroProchainLancer() {
-		throw new UnsupportedOperationException("Pas encore implémenté");
+		if (estTerminee()) {
+			return 0;
+		}
+		return tours[indiceTourCourant].nombreDeLancers() + 1;
 	}
 
 }
